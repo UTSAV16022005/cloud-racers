@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Raat Paani simulated pump scheduler
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Default: http://localhost:5173
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+(:[0-9]+)?|http://(localhost|127\.0\.0\.1):[0-9]+'
+  WriteTokenHash:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[0-9a-f]{64}'
+
+Resources:
+  Runs:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: run_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: run_id
+          KeyType: HASH
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefinitionBody:
+        openapi: 3.0.1
+        info: {title: Raat Paani, version: '1.0'}
+        paths: {}
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Authorization, Content-Type]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+  RunHandler:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: package/
+      Handler: backend.api.handler
+      Runtime: python3.13
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables:
+          RUNS_TABLE: !Ref Runs
+          WRITE_TOKEN_SHA256: !Ref WriteTokenHash
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Runs.Arn
+      Events:
+        CreateRun:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /runs
+        ReadRun:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /runs/{id}
+        PostEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /runs/{id}/events
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${RunHandler}'
+      RetentionInDays: 7
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  AllowedOrigin:
+    Value: !Ref FrontendOrigin
+  RunsTable:
+    Value: !Ref Runs
+  FunctionLogs:
+    Value: !Ref LogGroup
