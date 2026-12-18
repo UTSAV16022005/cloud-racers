@@ -1,0 +1,10 @@
+[
+  {"event_id":"approve-1","expected_version":1,"type":"APPROVE","at_min":0},
+  {"event_id":"finish-a","expected_version":2,"type":"PROGRESS","field_id":"A","done_min":45,"at_min":45},
+  {"event_id":"cut","expected_version":3,"type":"POWER_OFF","at_min":45},
+  {"event_id":"restore","expected_version":4,"type":"POWER_ON","at_min":90},
+  {"event_id":"approve-2","expected_version":5,"type":"APPROVE","at_min":90},
+  {"event_id":"ack-c","expected_version":6,"type":"ACK","field_id":"C","at_min":90},
+  {"event_id":"finish-c","expected_version":7,"type":"PROGRESS","field_id":"C","done_min":30,"at_min":120},
+  {"event_id":"finish-d","expected_version":8,"type":"PROGRESS","field_id":"D","done_min":30,"at_min":150}
+]
