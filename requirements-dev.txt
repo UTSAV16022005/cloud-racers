@@ -1,0 +1,2 @@
+moto[dynamodb]>=5.1,<6
+cfn-lint>=1.35,<2

@@ -79,7 +79,7 @@
     {
       "field_id": "B",
       "reason": "NO_TIME",
-      "explanation": "C, D earn 5 points. 30 min left before the limit. B needs 75 min for 1 point(s)."
+      "explanation": "C and D together score 5 points. 30 min left before the limit. B needs 75 min for 1 point."
     }
   ],
   "baseline_slots": [
