@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.db*
+.env*
+.aws-sam/
+samconfig.toml
+infrastructure/package/
+tmp/
+*.zip
+.local/
+.pytest_cache/

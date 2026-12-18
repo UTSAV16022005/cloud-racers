@@ -1,0 +1,90 @@
+{
+  "start": "2026-12-17T20:00:00+05:30",
+  "window_min": 180,
+  "weather_mode": "DEMO",
+  "fields": [
+    {
+      "id": "A",
+      "need_min": 45,
+      "done_min": 45,
+      "due_min": 45,
+      "priority": 3,
+      "misses": 0
+    },
+    {
+      "id": "B",
+      "need_min": 75,
+      "done_min": 0,
+      "due_min": 180,
+      "priority": 1,
+      "misses": 0
+    },
+    {
+      "id": "C",
+      "need_min": 30,
+      "done_min": 0,
+      "due_min": 135,
+      "priority": 3,
+      "misses": 0
+    },
+    {
+      "id": "D",
+      "need_min": 30,
+      "done_min": 0,
+      "due_min": 165,
+      "priority": 2,
+      "misses": 0
+    }
+  ],
+  "run_id": "rp-demo",
+  "version": 4,
+  "at_min": 45,
+  "acknowledgements": {},
+  "slots": [
+    {
+      "field_id": "A",
+      "start_min": 0,
+      "end_min": 45
+    }
+  ],
+  "history_count": 1,
+  "outages": [
+    {
+      "start_min": 45,
+      "end_min": null
+    }
+  ],
+  "review": [],
+  "weather": {
+    "status": "DEMO",
+    "location": "Demo village, India",
+    "source": "Synthetic cold-night fixture",
+    "source_time": "2026-12-17T20:00:00+05:30",
+    "temp_c": 4,
+    "dew_point_c": 2,
+    "wind_kmh": 5
+  },
+  "status": "PAUSED",
+  "deferred": [],
+  "baseline_slots": [
+    {
+      "field_id": "A",
+      "start_min": 0,
+      "end_min": 45
+    }
+  ],
+  "metrics": {
+    "confirmed": {
+      "completed": 1,
+      "points": 3
+    },
+    "optimised": {
+      "completed": 1,
+      "points": 3
+    },
+    "baseline": {
+      "completed": 1,
+      "points": 3
+    }
+  }
+}

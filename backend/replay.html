@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raat Paani · API replay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#153c38;font:16px/1.5 "Segoe UI",sans-serif}
+main{width:min(910px,92%);margin:36px auto}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b8c9c1;padding-bottom:14px}
+small,b,.tag{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase}
+.tag{padding:4px 10px;background:#fce9bb;color:#614619;border-radius:5px}
+h1{font:600 clamp(38px,6vw,58px)/1.2 Georgia,serif;letter-spacing:-1.7px;margin:24px 0 6px}
+h2{font-size:18px;margin:0}
+p{margin:0 0 16px}
+section{background:white;padding:clamp(16px,3.5vw,32px);border-radius:15px;border:1px solid #d8e2d7;margin-top:24px}
+.track{height:58px;display:flex;position:relative;background:#f0f3ee;border-radius:7px;overflow:hidden;margin:11px 0 6px}
+.slot{position:absolute;display:grid;place-items:center;align-content:center;height:100%;color:white;background:#185951;border-right:2px solid white;font-weight:600}
+.slot span{font-size:12px;font-weight:400}
+.slot{text-align:center;line-height:1.2}
+.slot small{font:inherit}
+#access{padding:12px 0}
+input{max-width:100%;padding:8px;border-radius:6px;border:1px solid #afc6bc}
+@media(max-width:620px){.slot small{display:none}.slot{font-size:14px}}
+.cut{color:#583b17;background:repeating-linear-gradient(120deg,#fae7bc 0 5px,#f4dca8 5px 7px)}
+.B{background:#745477}.C{background:#266b93}.D{background:#4a7060}
+.axis{display:flex;justify-content:space-between;color:#526c65;font:12px Consolas,monospace;margin-bottom:24px}
+#reason{padding:14px 16px;border-left:3px solid #be832b;background:#fff8e9}
+button{cursor:pointer;border:1px solid #afc6bc;border-radius:8px;padding:11px 17px;background:white;color:#114b40;font:600 15px "Segoe UI",sans-serif}
+button:hover{background:#eff6f1}
+button:disabled{opacity:.5;cursor:default}
+#next{background:#075d51;color:white;border-color:#075d51;flex:1}
+#next:hover{background:#004537}
+#state{color:#246652;font-weight:600}
+summary{cursor:pointer;margin-top:22px}
+pre{overflow:auto;padding:18px;background:#132e2d;color:#d9f2e8;border-radius:8px;font-size:13px}
+footer{margin-top:16px;color:#526c65;font-size:13px}
+#error{color:#982e20}
+@media(max-width:620px){.slot span{display:none}nav{gap:6px}button{font-size:13px;padding:12px 9px}#next{flex-basis:100%}main{margin-top:18px}.row{gap:2px}section{margin-top:14px}.tag{font-size:10px}}
+</style>
+<main>
+<header><b>Cloud Racers &nbsp; / &nbsp; API replay</b><span class="tag" id="mode">Demo · Local SQLite</span></header>
+<div class="row"><h1>Raat Paani</h1><div id="state" aria-live="polite"></div></div>
+<p>One pump, four fields &nbsp; · &nbsp; 17 Dec 2026 &nbsp; · &nbsp; 20:00–23:00 IST</p>
+<section>
+<label id="access" hidden>Demo write token &nbsp; <input type="password" id="token" autocomplete="off" placeholder="For AWS writes only"></label>
+<div id="plans"></div>
+<p id="reason">Start the four-field run to see both schedules.</p>
+<nav><button id="next">Create demo run</button><button id="repeat" disabled>Retry last event</button><button id="refresh" disabled>Refresh</button><button id="reset">New run</button></nav>
+<div id="error" role="alert"></div>
+<details><summary id="last">API response</summary><pre id="json">No requests yet</pre></details>
+</section>
+<footer>Simulated weather and power. Points reflect coordinator priorities. Only PROGRESS records work.</footer>
+</main>
+<script type="module">
+const byId=id=>document.getElementById(id)
+const cloud=location.origin==='http://localhost:5173' && location.search==='?aws'
+const base=cloud?'https://0n8me2hcxc.execute-api.ap-south-1.amazonaws.com':''
+const storageKey=cloud?'raat-aws-run':'raat-run'
+if(cloud){
+  byId('mode').textContent='Demo · AWS Mumbai'
+  byId('access').hidden=false
+}
+const [scenario, events]=await Promise.all(['scenario','events'].map(n=>fetch('/'+n+'.json').then(r=>r.json())))
+const steps=['Create demo run','Approve plan','Complete A · 20:45','Power off · 20:45','Restore power · 21:30','Approve revision','Acknowledge C','Complete C · 22:00','Complete D · 22:30','Run complete']
+let run=null
+function clock(m){return String(20+Math.floor(m/60))+':'+String(m%60).padStart(2,'0')}
+function chart(title,slots,score){
+  const box=document.createElement('div')
+  box.innerHTML='<div class="row"><h2></h2><strong></strong></div><div class="track"></div><div class="axis"><span>20:00</span><span>21:00</span><span>22:00</span><span>23:00</span></div>'
+  box.querySelector('h2').textContent=title
+  box.querySelector('strong').textContent=score.completed+' fields · '+score.points+' pts'
+  const track=box.querySelector('.track')
+  for(const s of [...slots,...run.outages]){
+    const end=s.end_min??180
+    const div=document.createElement('div')
+    div.className='slot '+(s.field_id||'cut')
+    div.style.left=(100*s.start_min/180)+'%'
+    div.style.width=(100*(end-s.start_min)/180)+'%'
+    if(s.field_id){
+      const prefix=document.createElement('small')
+      prefix.textContent='Field '
+      const name=document.createElement('div')
+      name.append(prefix,s.field_id)
+      div.append(name)
+    }else div.textContent='Power off'
+    const t=document.createElement('span')
+    t.textContent=clock(s.start_min)+'–'+(s.end_min==null?'…':clock(end))
+    div.title=div.textContent+' '+t.textContent
+    div.append(t)
+    track.append(div)
+  }
+  byId('plans').append(box)
+}
+function render(){
+  const v=run?.version||0
+  byId('next').textContent=steps[v]
+  byId('next').disabled=v>=9
+  byId('repeat').disabled=v<2
+  byId('refresh').disabled=!run
+  byId('plans').replaceChildren()
+  if(!run)return
+  byId('state').textContent=clock(run.at_min)+' IST  ·  '+run.status+'  ·  v'+v
+  chart('Optimised',run.slots,run.metrics.optimised)
+  chart('First come',run.baseline_slots,run.metrics.baseline)
+  byId('reason').textContent=run.status==='PAUSED'?'Awaiting restoration. A has 45 confirmed minutes. All pending instructions have been withdrawn.':
+    (run.acknowledgements.C?'C acknowledged. ':'')+(run.deferred[0]?.explanation||'All four turns fit before power ends. Approve the plan and record A’s 45 minutes before the cut.')
+  byId('json').textContent=JSON.stringify(run,null,2)
+}
+async function request(path,body){
+  document.querySelectorAll('button').forEach(b=>b.disabled=true)
+  byId('error').textContent=''
+  try{
+    const token=cloud?byId('token').value.trim():(sessionStorage.getItem('raat-local-token')||'local-demo')
+    if(body&&!token)throw Error('Enter the demo write token to send this action.')
+    const res=await fetch(base+path,body?{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)}:{})
+    const payload=await res.json()
+    byId('last').textContent=res.status+' · '+(body?'POST ':'GET ')+path.replace(/rp-[a-f0-9]+/,'{id}')
+    if(res.status===409)run=payload.current
+    if(!res.ok)throw Error(payload.error)
+    run=payload
+    localStorage.setItem(storageKey,run.run_id)
+  }catch(e){byId('error').textContent=e.message}
+  finally{document.querySelectorAll('button').forEach(b=>b.disabled=false);render()}
+}
+const path=()=>'/runs/'+run.run_id
+byId('reset').onclick=()=>request('/runs',scenario)
+byId('next').onclick=()=>run?request(path()+'/events',events[run.version-1]):request('/runs',scenario)
+byId('repeat').onclick=()=>request(path()+'/events',events[run.version-2])
+byId('refresh').onclick=()=>request(path())
+const previous=localStorage.getItem(storageKey)
+if(previous)request('/runs/'+encodeURIComponent(previous))
+</script>
+</html>
