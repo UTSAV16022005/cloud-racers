@@ -36,9 +36,9 @@ export const MOONRISE_CONFIG = {
     endY: 190,
   },
   mobile: {
-    startX: 970,
-    startY: 495,
-    midX: 995,
+    startX: 1125,
+    startY: 460,
+    midX: 1100,
     midY: 330,
     endX: 1020,
     endY: 200,

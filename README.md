@@ -6,6 +6,10 @@
 
 ## Try the one-minute difference
 
+![The operator's opening screen with the moon rising over the pump and a choice to approve or try an outage](docs/moonrise.png)
+
+The introduction plays once per tab. Press **Esc** to skip it. Scroll through the moonrise or tap the down arrow to reach the schedule. The same pump controls are available beside the timeline. Private farmer links open the turn directly.
+
 1. Choose **Try outage**. The app approves the example plan, records A's 45 minutes and cuts power at 20:45. Refresh to check the pause persists.
 2. Tap **21:45** and **21:46**. At 21:45, C can finish by 22:15 and D by 22:45. A minute later, C can no longer meet its deadline. The slider explores possibilities without issuing instructions.
 3. Choose **45m**, restore at **21:30** and approve the revision. Compare the two schedules to see why B waits.
@@ -101,4 +105,4 @@ python -m scripts.stage
 
 ## Credits and disclosure
 
-Cloud Racers · AWS Winter Hacks 2026. AI tools assisted with design, implementation, testing, deployment, documentation and video editing. The video includes real browser interactions, screen captures, synthetic narration and redacted AWS traces. The landscape is original SVG artwork. [Open-Meteo](https://open-meteo.com/) supplies optional weather data. [Third-party notices](docs/third-party.txt) cover React, React DOM, Scheduler, Lucide, QRCode.react and Manrope. The Hindi text still needs a fluent teammate's review.
+Cloud Racers · AWS Winter Hacks 2026. AI tools assisted with design, implementation, testing, deployment, documentation and video editing. The video includes real browser interactions, screen captures, synthetic narration and redacted AWS traces. The landscape is original SVG artwork. [Open-Meteo](https://open-meteo.com/) supplies optional weather data. [Third-party notices](docs/third-party.txt) cover React, React DOM, Scheduler, Lucide, QRCode.react, Manrope, Lenis and GSAP. The Hindi text still needs a fluent teammate's review.

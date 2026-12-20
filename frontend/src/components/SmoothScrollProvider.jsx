@@ -83,7 +83,7 @@ export function SmoothScrollProvider({children}) {
       window.scrollTo({top: target, behavior: 'auto'})
     } else {
       const node = typeof target === 'string' ? document.querySelector(target) : target
-      node?.scrollIntoView({behavior: 'auto'})
+      if (node) window.scrollTo({top: window.scrollY + node.getBoundingClientRect().top + (options.offset || 0), behavior: 'auto'})
     }
   }, [reducedMotion])
 

@@ -19,6 +19,67 @@ import {MoonriseAnimation} from './MoonriseAnimation'
 import {useSmoothScroll} from './SmoothScrollProvider'
 import {LiquidGlass} from './LiquidGlass'
 
+export function TurnActions({
+  run, proposed, revised, approved, standard, ready, id, left, paused, closed,
+  onApprove,
+  onShortcut,
+  onFinishTurn,
+  onPowerOff,
+  onNewPlan,
+  onActivity,
+}) {
+  return (
+    <>
+      {proposed && (
+        <button className="primary" disabled={!ready} onClick={onApprove}>
+          <CheckCircle2 />
+          {revised ? 'Approve revision' : 'Approve plan'}
+        </button>
+      )}
+      {standard && (
+        <button
+          className="ghost"
+          disabled={!ready}
+          title="Approve, complete A and cut power at 20:45"
+          onClick={onShortcut}
+        >
+          <ZapOff />
+          Try outage
+        </button>
+      )}
+      {approved && (
+        <>
+          <button className="primary" disabled={!ready} onClick={onFinishTurn}>
+            <Check />
+            Finish {id} · {left} min
+          </button>
+          <button className="ghost" disabled={!ready} onClick={onPowerOff}>
+            <ZapOff />
+            Power off
+          </button>
+        </>
+      )}
+      {paused && (
+        <div className="frozen">
+          <ShieldCheck /> {run.fields.reduce((n, f) => n + f.done_min, 0)} confirmed minutes preserved
+        </div>
+      )}
+      {closed && (
+        <>
+          <button className="primary" onClick={onNewPlan}>
+            <RotateCcw />
+            New plan
+          </button>
+          <button className="ghost" onClick={onActivity}>
+            <History />
+            View history
+          </button>
+        </>
+      )}
+    </>
+  )
+}
+
 export function HeroSection({
   run,
   turn,
@@ -30,17 +91,10 @@ export function HeroSection({
   approved,
   receipt,
   revised,
-  standard,
-  ready,
   finished,
   stale,
   introDone,
-  onApprove,
-  onShortcut,
-  onFinishTurn,
-  onPowerOff,
-  onNewPlan,
-  onActivity,
+  actions,
   onSkipToDashboard,
 }) {
   const trackRef = useRef(null)
@@ -138,52 +192,7 @@ export function HeroSection({
             </p>
 
             <div className="actions rp-hero__actions" data-hero-stagger>
-              {proposed && (
-                <button className="primary" disabled={!ready} onClick={onApprove}>
-                  <CheckCircle2 />
-                  {revised ? 'Approve revision' : 'Approve plan'}
-                </button>
-              )}
-              {standard && (
-                <button
-                  className="ghost"
-                  disabled={!ready}
-                  title="Approve, complete A and cut power at 20:45"
-                  onClick={onShortcut}
-                >
-                  <ZapOff />
-                  Try outage
-                </button>
-              )}
-              {approved && (
-                <>
-                  <button className="primary" disabled={!ready} onClick={onFinishTurn}>
-                    <Check />
-                    Finish {id} · {left} min
-                  </button>
-                  <button className="ghost" disabled={!ready} onClick={onPowerOff}>
-                    <ZapOff />
-                    Power off
-                  </button>
-                </>
-              )}
-              {paused && (
-                <div className="frozen">
-                  <ShieldCheck /> {run.fields.reduce((n, f) => n + f.done_min, 0)} confirmed minutes preserved
-                </div>
-              )}
-              {closed && (
-                <>
-                  <button className="primary" onClick={onNewPlan}>
-                    <RotateCcw />
-                    New plan
-                  </button>
-                  <button className="ghost" onClick={onActivity}>
-                    <History />
-                    View history
-                  </button>
-                </>
-              )}
+              {actions}
             </div>
 
             <div className="rp-hero__weather-wrap" data-hero-stagger>

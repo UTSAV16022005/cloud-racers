@@ -18,7 +18,11 @@ const INTRO_STARS = [
 export function shouldPlayIntro() {
   if (typeof window === 'undefined') return false
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
-  return true
+  try {
+    return !sessionStorage.getItem(INTRO_CONFIG.sessionKey)
+  } catch {
+    return true
+  }
 }
 
 export function LogoIntro({active, navLogoRef, onComplete}) {
@@ -37,6 +41,11 @@ export function LogoIntro({active, navLogoRef, onComplete}) {
   const finish = useCallback(() => {
     tlRef.current?.kill()
     tlRef.current = null
+    try {
+      sessionStorage.setItem(INTRO_CONFIG.sessionKey, '1')
+    } catch {
+      // Private browsers may disable session storage.
+    }
     setDone(true)
     onComplete?.()
   }, [onComplete])

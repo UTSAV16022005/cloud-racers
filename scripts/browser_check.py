@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, base, shots, mobile=False):
@@ -23,7 +23,7 @@ def check(browser, base, shots, mobile=False):
             prefix="phone-" if p is farmer else "mobile-" if mobile else "desktop-"
             p.evaluate("document.fonts.ready")
             p.wait_for_timeout(280)
-            p.screenshot(path=str(shots/(prefix+name+".png")),full_page=True)
+            p.screenshot(path=str(shots/(prefix+name+".png")),full_page=p is farmer)
 
     def click(p,name):
         p.get_by_role("button",name=name,exact=True).first.click()
@@ -38,9 +38,13 @@ def check(browser, base, shots, mobile=False):
         click(op,"Close")
         farmer.goto(link)
         farmer.locator(".pass").wait_for()
+        assert not farmer.locator(".rp-intro, .rp-moonrise-track").count()
 
     op.goto(base)
     op.get_by_text("Field A goes first").wait_for()
+    op.locator(".rp-intro").wait_for(state="detached")
+    op.locator(".rp-hero__actions").wait_for()
+    expect(op.locator(".rp-hero__actions")).to_have_css("opacity", "1")
     shot(op,"plan")
     if mobile:
         click(op,"Try outage")
@@ -50,13 +54,18 @@ def check(browser, base, shots, mobile=False):
         click(op,"Finish A · 45 min")
         version(op,3)
         shot(op,"before")
+        click(op,"Skip to dashboard")
+        expect(op.locator(".rp-turn-bar")).to_be_in_viewport(ratio=0.9)
         share()
         farmer.get_by_text("20:45 – 21:15").wait_for()
-        click(op,"Power off")
+        op.locator("main").get_by_role("button",name="Power off",exact=True).click()
     version(op,4)
     op.reload()
     op.get_by_text("Pump timeline").wait_for()
     op.get_by_text("Next · C → D").wait_for()
+    assert not op.locator(".rp-intro").count()
+    op.locator("main").get_by_text("45 confirmed minutes preserved").wait_for()
+    expect(op.locator(".outlook")).to_be_in_viewport(ratio=0.8)
     shot(op,"paused")
     click(op,"21:45")
     op.get_by_text("Next · C → D").wait_for()
@@ -102,7 +111,7 @@ def check(browser, base, shots, mobile=False):
     version(op,8)
     click(op,"Finish D · 30 min")
     version(op,9)
-    op.get_by_text("3 of 4 complete").wait_for()
+    op.locator("main").get_by_text("3 of 4 complete").wait_for()
     shot(op,"complete")
     click(op,"Activity")
     shot(op,"activity")
@@ -112,20 +121,22 @@ def check(browser, base, shots, mobile=False):
 
 
 def custom(browser,base):
-    p=browser.new_page(viewport=dict(width=390,height=844))
+    p=browser.new_page(viewport=dict(width=390,height=844),reduced_motion="reduce")
     p.set_default_timeout(12000)
     p.goto(base)
     def click(name):p.get_by_role("button",name=name,exact=True).first.click()
+    p.locator(".rp-hero__title").wait_for()
+    assert not p.locator(".rp-intro").count()
     click("Edit requests")
     p.get_by_label("Minutes A").fill("35")
     p.get_by_label("Priority B").select_option("3")
     click("Create new plan")
-    p.get_by_text("35 min remaining",exact=False).first.wait_for()
-    click("Approve plan")
+    p.locator("main").get_by_text("35 min remaining",exact=False).first.wait_for()
+    p.locator("main").get_by_role("button",name="Approve plan",exact=True).click()
     click("Partial work")
     click("Save through 20:15")
-    click("Power off")
-    p.get_by_text("15 confirmed minutes preserved").wait_for()
+    p.locator("main").get_by_role("button",name="Power off",exact=True).click()
+    p.locator("main").get_by_text("15 confirmed minutes preserved").wait_for()
     click("Restore power at 21:00")
     p.get_by_text("Field A waits.",exact=True).wait_for()
     print("PASS custom requests, priorities and partial progress",flush=True)

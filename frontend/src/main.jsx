@@ -1,4 +1,4 @@
-import {useState, useEffect, useLayoutEffect, useRef} from 'react'
+import {useState, useEffect, useCallback, useLayoutEffect, useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
@@ -24,7 +24,7 @@ import {Farmer, Invite} from './turns'
 import {SmoothScrollProvider, useSmoothScroll} from './components/SmoothScrollProvider'
 import {AnimatedNavigation} from './components/AnimatedNavigation'
 import {LogoIntro, shouldPlayIntro} from './components/LogoIntro'
-import {HeroSection} from './components/HeroSection'
+import {HeroSection, TurnActions} from './components/HeroSection'
 
 function Modal({title, close, children}) {
   const ref = useRef()
@@ -64,7 +64,10 @@ function AppShell() {
   const [delay, changeDelay] = useState(45)
   const [minutes, setMinutes] = useState(1)
   const [introActive, setIntroActive] = useState(() => !remote && shouldPlayIntro())
-  const [introDone, setIntroDone] = useState(() => remote || !shouldPlayIntro())
+  const finishIntro = useCallback(() => {
+    setIntroActive(false)
+    requestAnimationFrame(() => ScrollTrigger.refresh())
+  }, [])
   const [navState, setNavState] = useState('top')
 
   const lock = useRef(false)
@@ -148,7 +151,7 @@ function AppShell() {
     }
     const onScroll = () => {
       const dashTop = dashboardRef.current?.getBoundingClientRect().top ?? 9999
-      if (dashTop <= 84) {
+      if (dashTop <= (document.querySelector('.rp-header')?.offsetHeight || 78) + 12) {
         setNavState('scrolled-light')
       } else if (window.scrollY > 36) {
         setNavState('scrolled-dark')
@@ -268,22 +271,38 @@ function AppShell() {
   const revised = run?.outages?.length > 0
   const ready = !busy && !stale
 
-  const skipToDashboard = () => {
+  const turnActions = showOperatorHero && (
+    <TurnActions
+      {...{run, proposed, revised, approved, standard, ready, id, left, paused, closed}}
+      onApprove={() => act('APPROVE')}
+      onShortcut={shortcut}
+      onFinishTurn={() => record(left)}
+      onPowerOff={() => act('POWER_OFF')}
+      onNewPlan={() => open('New plan')}
+      onActivity={() => go('Activity')}
+    />
+  )
+
+  const skipToDashboard = useCallback(() => {
     if (dashboardRef.current) {
-      scrollTo(dashboardRef.current, {offset: -76})
+      const header = document.querySelector('.rp-header')
+      scrollTo(dashboardRef.current, {offset: -(header?.offsetHeight || 0)})
     }
-  }
+  }, [scrollTo])
+
+  // Bring the restart choices into view after a cut, including on a paused reload.
+  useEffect(() => {
+    if (!paused || !showOperatorHero || introActive) return
+    const frame = requestAnimationFrame(skipToDashboard)
+    return () => cancelAnimationFrame(frame)
+  }, [paused, showOperatorHero, introActive, skipToDashboard])
 
   return (
     <>
       <LogoIntro
         active={introActive && !remote}
         navLogoRef={navLogoRef}
-        onComplete={() => {
-          setIntroActive(false)
-          setIntroDone(true)
-          requestAnimationFrame(() => ScrollTrigger.refresh())
-        }}
+        onComplete={finishIntro}
       />
 
       <AnimatedNavigation
@@ -312,17 +331,10 @@ function AppShell() {
           approved={approved}
           receipt={receipt}
           revised={revised}
-          standard={standard}
-          ready={ready}
           finished={finished}
           stale={stale}
-          introDone={introDone}
-          onApprove={() => act('APPROVE')}
-          onShortcut={shortcut}
-          onFinishTurn={() => record(left)}
-          onPowerOff={() => act('POWER_OFF')}
-          onNewPlan={() => open('New plan')}
-          onActivity={() => go('Activity')}
+          introDone={!introActive}
+          actions={turnActions}
           onSkipToDashboard={skipToDashboard}
         />
       )}
@@ -373,6 +385,16 @@ function AppShell() {
           <Log run={run} />
         ) : (
           <>
+            {!paused && (
+              <section className="rp-turn-bar" aria-label="Pump controls">
+                <div>
+                  <h2>{closed ? finished.completed + ' of 4 complete' : proposed ? (revised ? 'Revision needs approval' : 'Plan needs approval') : 'Active turn'}</h2>
+                  <p>{closed ? finished.points + ' points · ' + run.deferred.length + ' deferred'
+                    : 'Field ' + id + ' · ' + clock(turn.start_min) + ' – ' + clock(turn.end_min) + ' IST · ' + left + ' min remaining'}</p>
+                </div>
+                <div className="actions">{turnActions}</div>
+              </section>
+            )}
             {standard && (
               <div className="guide rp-dash-reveal">
                 <Zap />
@@ -416,6 +438,10 @@ function AppShell() {
             )}
             {paused && (
               <div className="rp-dash-reveal">
+                <div className="rp-paused-summary">
+                  <strong>Power is off</strong>
+                  <span>{run.fields.reduce((sum, f) => sum + f.done_min, 0)} confirmed minutes preserved</span>
+                </div>
                 <Outlook
                   run={run}
                   delay={Math.min(delay, 180 - run.at_min)}

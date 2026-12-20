@@ -100,7 +100,7 @@ export function MoonriseAnimation({
       if (heroLeftRef.current) {
         heroLeftRef.current.style.opacity = textFade.toFixed(3)
         heroLeftRef.current.style.transform = `translate3d(0, ${((-1 + textFade) * 26).toFixed(2)}px, 0)`
-        heroLeftRef.current.style.pointerEvents = textFade < 0.15 ? 'none' : 'auto'
+        heroLeftRef.current.style.visibility = textFade < 0.15 ? 'hidden' : 'visible'
       }
       if (heroScrim) {
         heroScrim.style.opacity = (0.24 + textFade * 0.76).toFixed(3)
@@ -122,7 +122,7 @@ export function MoonriseAnimation({
       if (heroLeftRef.current) {
         heroLeftRef.current.style.opacity = '1'
         heroLeftRef.current.style.transform = 'none'
-        heroLeftRef.current.style.pointerEvents = 'auto'
+        heroLeftRef.current.style.visibility = 'visible'
       }
       return undefined
     }
