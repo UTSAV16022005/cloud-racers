@@ -315,3 +315,828 @@ nav button{padding:8px 0;font-size:12px;gap:4px}
 .cutoff .presets{gap:5px}
 .cutoff button{padding:8px 13px}
 .dark{box-shadow:inset -180px 0 120px #0c123f55}
+
+/* ==========================================================================
+   Raat Paani Cinematic Intro, Animated Nav, Fullscreen Hero & Moonrise
+   ========================================================================== */
+
+:root {
+  --rp-midnight: #0b2433;
+  --rp-ocean: #103447;
+  --rp-twilight: #214b61;
+  --rp-mountain: #365d6d;
+  --rp-forest: #0b3535;
+  --rp-agri: #356553;
+  --rp-moon: #e8e0b3;
+  --rp-mint: #b5f2b6;
+  --rp-amber: #ffd27b;
+  --rp-soft-white: #f2f8f5;
+}
+
+/* IMPORTANT: Do not put overflow-x: hidden/clip on html or body; it breaks position: sticky in Safari */
+.rp-moonrise-track {
+  position: relative;
+  width: 100%;
+  height: 280vh;
+  height: 280svh;
+  background: var(--rp-midnight);
+}
+
+.rp-main--after-hero {
+  overflow-x: clip;
+}
+
+.rp-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Shared Brand Mark */
+.brand {
+  white-space: nowrap;
+}
+
+.brand-text {
+  white-space: nowrap;
+}
+
+.brand-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+}
+
+.rp-logo-mark {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: #086456;
+  color: var(--rp-mint);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(8, 100, 86, 0.25);
+}
+
+/* ==========================================================================
+   Apple Liquid Glass Surfaces (rdev/liquid-glass-react inspired)
+   ========================================================================== */
+
+.rp-lg {
+  --lg-angle: 135deg;
+  --lg-s1: 30%;
+  --lg-s2: 68%;
+  --lg-boost: 0;
+  --lg-hx: 50%;
+  --lg-hy: 0%;
+  --lg-hover: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-lg:active {
+  transform: translateZ(0) scale(0.985);
+}
+
+.rp-lg__svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rp-lg__backdrop,
+.rp-lg__sheen,
+.rp-lg__spotlight,
+.rp-lg__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.rp-lg__backdrop {
+  z-index: 0;
+  transition: background 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-lg--dark.rp-lg--neutral .rp-lg__backdrop {
+  background: rgba(12, 39, 55, 0.38);
+  box-shadow: 0 8px 26px rgba(4, 15, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.rp-lg--dark.rp-lg--mint .rp-lg__backdrop {
+  background: linear-gradient(135deg, rgba(181, 242, 182, 0.9), rgba(142, 232, 171, 0.8));
+  box-shadow: 0 8px 24px rgba(8, 40, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.rp-lg--light.rp-lg--neutral .rp-lg__backdrop {
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 6px 20px rgba(17, 61, 54, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.rp-lg--light.rp-lg--mint .rp-lg__backdrop {
+  background: linear-gradient(135deg, rgba(8, 100, 88, 0.92), rgba(13, 122, 106, 0.86));
+  box-shadow: 0 6px 20px rgba(8, 100, 88, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.rp-lg__sheen {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 44%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0.72;
+  transition: opacity 0.45s ease;
+}
+
+.rp-lg--light .rp-lg__sheen {
+  opacity: 0.48;
+}
+
+.rp-lg__spotlight {
+  z-index: 2;
+  background: radial-gradient(
+    120px circle at var(--lg-hx) var(--lg-hy),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(181, 242, 182, 0.08) 40%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  opacity: var(--lg-hover);
+}
+
+.rp-lg--light .rp-lg__spotlight {
+  background: radial-gradient(
+    120px circle at var(--lg-hx) var(--lg-hy),
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(8, 100, 88, 0.06) 45%,
+    rgba(255, 255, 255, 0) 75%
+  );
+}
+
+.rp-lg__rim {
+  z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, calc(0.28 + var(--lg-boost))),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    var(--lg-angle),
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, calc(0.06 + var(--lg-boost))) var(--lg-s1),
+    rgba(181, 242, 182, calc(0.11 + var(--lg-boost))) var(--lg-s2),
+    rgba(255, 255, 255, 0) 100%
+  );
+  transition: border-color 0.45s ease;
+}
+
+.rp-lg--light .rp-lg__rim {
+  border-color: rgba(16, 52, 71, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -0.5px 0 rgba(16, 52, 71, 0.08);
+}
+
+.rp-lg__content {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Animated Navigation */
+.rp-header {
+  position: relative;
+  z-index: 60;
+  transition:
+    background-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s ease,
+    box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-header--hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  color: var(--rp-soft-white);
+}
+
+.rp-header--hero .brand-text {
+  color: var(--rp-soft-white);
+  transition: color 0.42s ease, opacity 0.45s ease;
+}
+
+.rp-header nav {
+  background: transparent;
+  border: 0;
+  padding: 4px;
+}
+
+.rp-header nav button {
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.rp-header--hero nav button {
+  color: rgba(242, 248, 245, 0.82);
+}
+
+.rp-header--hero nav button:hover {
+  background: rgba(242, 248, 245, 0.14);
+  color: var(--rp-soft-white);
+}
+
+.rp-header--hero nav button[aria-pressed='true'] {
+  background: rgba(181, 242, 182, 0.22);
+  color: var(--rp-mint);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.rp-header .tools button:not(.new) {
+  border: 0;
+  background: transparent;
+  transition: background-color 0.28s ease, color 0.32s ease;
+}
+
+.rp-header--hero .tools button:not(.new) {
+  color: var(--rp-soft-white);
+}
+
+.rp-header--hero .tools button:not(.new):hover {
+  background: rgba(242, 248, 245, 0.14);
+}
+
+.rp-header .tools .new {
+  background: transparent;
+  border: 0;
+  transition: background-color 0.28s ease, color 0.32s ease;
+}
+
+.rp-header--hero .tools .new {
+  color: var(--rp-midnight);
+}
+
+.rp-header--hero .tools .new:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.rp-header--dark-glass {
+  background: rgba(11, 36, 51, 0.66);
+  border-bottom-color: rgba(242, 248, 245, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.rp-header--light-glass {
+  background: rgba(244, 247, 245, 0.84);
+  border-bottom-color: var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  box-shadow: 0 4px 20px rgba(17, 61, 54, 0.05);
+}
+
+.rp-header--light-glass .brand-text {
+  color: var(--ink);
+}
+
+.rp-header--light-glass nav button {
+  color: #556b69;
+}
+
+.rp-header--light-glass nav button[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--teal);
+  box-shadow: 0 1px 6px rgba(17, 61, 54, 0.12);
+}
+
+.rp-header--light-glass .tools button:not(.new) {
+  color: #3e5b58;
+}
+
+.rp-header--light-glass .tools .new {
+  color: #ffffff;
+}
+
+.rp-header--intro-hidden .rp-lg-nav,
+.rp-header--intro-hidden .tools,
+.rp-header--intro-hidden .brand-text {
+  opacity: 0;
+}
+
+.rp-header .rp-lg-nav,
+.rp-header .tools,
+.rp-header .brand-text {
+  transition: opacity 0.45s ease;
+}
+
+/* ==========================================================================
+   Logo Intro Overlay (Phases 1-4 + GSAP Flip)
+   ========================================================================== */
+
+.rp-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+}
+
+.rp-intro__veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.rp-intro__stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.rp-intro__reveal-ring {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 242, 182, 0.55);
+  box-shadow: 0 0 28px rgba(181, 242, 182, 0.28);
+  pointer-events: none;
+}
+
+.rp-intro__center {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rp-intro__drop-anchor {
+  position: relative;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+}
+
+.rp-intro__badge {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+}
+
+.rp-intro__glow {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(181, 242, 182, 0.48) 0%, rgba(181, 242, 182, 0) 72%);
+  pointer-events: none;
+}
+
+.rp-intro__ripple {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 242, 182, 0.55);
+  pointer-events: none;
+}
+
+.rp-intro__wordmark-wrap {
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rp-intro__wordmark {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 800;
+  color: var(--rp-soft-white);
+  will-change: opacity, transform, filter, letter-spacing;
+}
+
+.rp-intro__skip {
+  position: fixed;
+  bottom: 26px;
+  right: 26px;
+  z-index: 4;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(242, 248, 245, 0.72);
+  background: rgba(16, 52, 71, 0.65);
+  border: 1px solid rgba(242, 248, 245, 0.18);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.rp-intro__skip:hover {
+  background: rgba(33, 75, 97, 0.85);
+  color: var(--rp-soft-white);
+}
+
+/* ==========================================================================
+   Fullscreen Edge-to-Edge Hero & 12-Layer Landscape
+   ========================================================================== */
+
+.rp-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  height: 100svh;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--rp-midnight);
+  display: flex;
+  align-items: center;
+}
+
+.rp-hero.rp-moonrise-sticky {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.rp-hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.night-landscape-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rp-hero__inner {
+  position: relative;
+  z-index: 5;
+  padding-top: 66px;
+  padding-bottom: 42px;
+  display: flex;
+  align-items: center;
+}
+
+.rp-hero__left {
+  max-width: 510px;
+  color: var(--rp-soft-white);
+}
+
+.rp-hero__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 248, 245, 0.78);
+}
+
+.rp-hero__conn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 36, 51, 0.56);
+  border: 1px solid rgba(242, 248, 245, 0.16);
+  color: var(--rp-mint);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.rp-hero__conn.is-offline {
+  color: var(--rp-amber);
+}
+
+.rp-hero__kicker {
+  color: var(--rp-mint);
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  margin-bottom: 8px;
+}
+
+.rp-hero--paused .rp-hero__kicker {
+  color: var(--rp-amber);
+}
+
+.rp-hero--paused .rp-hero__kicker .dot {
+  background: var(--rp-amber);
+  box-shadow: 0 0 0 4px rgba(255, 210, 123, 0.22);
+}
+
+.rp-hero__title {
+  font-size: clamp(36px, 4.6vw, 58px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin: 0 0 10px;
+  color: var(--rp-soft-white);
+  text-shadow: 0 2px 18px rgba(11, 36, 51, 0.55);
+}
+
+.rp-hero__sub {
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 550;
+  color: rgba(242, 248, 245, 0.9);
+  text-shadow: 0 1px 10px rgba(11, 36, 51, 0.6);
+  margin: 0;
+}
+
+.rp-hero__actions {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.rp-hero__actions .primary {
+  background: var(--rp-mint);
+  color: var(--rp-midnight);
+  margin: 0;
+  padding: 13px 20px;
+}
+
+.rp-hero__actions .primary:hover {
+  background: #cef6cf;
+}
+
+.rp-hero__actions .ghost {
+  background: rgba(16, 52, 71, 0.68);
+  color: var(--rp-soft-white);
+  border: 1px solid rgba(242, 248, 245, 0.34);
+  backdrop-filter: blur(8px);
+}
+
+.rp-hero__actions .ghost:hover {
+  background: rgba(33, 75, 97, 0.85);
+}
+
+/* Compact Night Conditions Strip matching Moonrise.mp4 */
+.rp-hero__weather-wrap {
+  margin-top: 20px;
+}
+
+.rp-hero__weather-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(242, 248, 245, 0.9);
+}
+
+.rp-hero__weather-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rp-hero__weather-strip strong {
+  color: var(--rp-moon);
+  font-weight: 800;
+}
+
+/* Bottom Scroll Cue + MOONRISE Progress HUD */
+.rp-hero__bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.rp-hero__bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rp-scroll-cue {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(242, 248, 245, 0.85);
+  text-shadow: 0 1px 6px rgba(11, 36, 51, 0.75);
+}
+
+.rp-scroll-cue:hover {
+  background: transparent;
+  color: var(--rp-moon);
+}
+
+.rp-scroll-cue__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.rp-scroll-cue__icon svg {
+  animation: rpBounce 1.8s infinite ease-in-out;
+}
+
+.rp-scroll-cue.is-complete .rp-scroll-cue__icon {
+  color: var(--rp-mint);
+}
+
+.rp-moonrise-hud {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.rp-moonrise-meter {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.rp-moonrise-meter__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 248, 245, 0.72);
+}
+
+.rp-moonrise-meter__track {
+  width: 96px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(242, 248, 245, 0.22);
+  overflow: hidden;
+}
+
+.rp-moonrise-meter__fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rp-moon), var(--rp-amber));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.rp-skip-btn {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rp-soft-white);
+}
+
+.rp-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@keyframes rpBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.rp-hero--intro-pending [data-hero-stagger] {
+  opacity: 0;
+}
+
+/* Seamless Transition Band from Foreground Forest (#0B3535) into Dashboard (#F4F7F5) */
+.rp-transition-band {
+  height: 96px;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    #0b3535 0%,
+    #184443 18%,
+    #3b6962 40%,
+    #7ea098 64%,
+    #cad8d4 84%,
+    #f4f7f5 100%
+  );
+}
+
+.rp-main--after-hero {
+  padding-top: 6px;
+}
+
+.rp-main--after-hero .heading {
+  margin-top: 10px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .rp-lg-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+
+  .rp-lg-nav nav {
+    width: 100%;
+  }
+
+  .rp-moonrise-track {
+    height: 210vh;
+    height: 210svh;
+  }
+
+  .rp-hero__inner {
+    padding-top: 112px;
+    padding-bottom: 66px;
+    align-items: flex-start;
+  }
+
+  .rp-hero__title {
+    font-size: clamp(30px, 8.5vw, 40px);
+  }
+
+  .rp-hero__weather-wrap {
+    margin-top: 14px;
+  }
+
+  .rp-hero__weather-strip {
+    gap: 8px 12px;
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+
+  .rp-hero__bottom {
+    bottom: 14px;
+  }
+
+  .rp-lg-skip {
+    display: none;
+  }
+
+  .rp-moonrise-meter__track {
+    width: 68px;
+  }
+
+  .rp-scroll-cue {
+    font-size: 10px;
+    gap: 7px;
+  }
+
+  .rp-transition-band {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-scroll-cue__icon svg {
+    animation: none;
+  }
+  .rp-lg.is-hovered,
+  .rp-lg:active {
+    transform: none;
+  }
+}
