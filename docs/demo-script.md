@@ -2,68 +2,68 @@
 
 ## 00:00 · Title
 
-One pump, four fields, and just three hours of power. Who gets the next turn if the lights go out?
+Imagine walking to a shared pump on a cold December night. You arrive on time. The electricity is gone.
 
-## 00:08 · Plan
+## 00:08 · Problem
 
-This is Raat Paani, a scheduling tool for a shared irrigation pump. Our example runs from eight to eleven at night.
+Should you wait in the cold, or go home? Raat Paani gives the operator and each farmer the same answer.
 
-## 00:16 · Weather
+## 00:15 · Plan
 
-The four degree forecast is simulated. The coordinator supplies each duration, deadline and priority. The weather never sets those values.
+Four fields share three hours of electricity. This winter night is simulated. The coordinator sets deadlines and priorities.
 
-## 00:26 · Fields
+## 00:24 · Original
 
-Field A needs forty five minutes by eight forty five. Field B needs seventy five minutes. C and D each need thirty.
+We approve the schedule. Field A finishes its forty five minutes. Field C is due to start right now.
 
-## 00:35 · Timeline
+## 00:33 · Cut
 
-All four turns fit when we start with A, then serve C and D before B. The operator approves the plan.
+The power fails. Watch the farmer's phone. The old time disappears, even after a refresh.
 
-## 00:43 · Before
+## 00:40 · Edge
 
-At eight forty five, the operator records all forty five minutes for A. Then the power fails.
+When should the operator give up on fitting both C and D? Move the slider. At nine forty five, both still fit.
 
-## 00:51 · Paused
+## 00:49 · Late
 
-Raat Paani freezes confirmed work and cancels the old instructions. Even after a refresh, the pump stays paused.
+One minute later, C would miss its deadline. Only D fits. The preview lets us test that decision without sending the wrong instructions.
 
-## 00:59 · Restored
+## 00:59 · Restore
 
-Power returns at nine thirty. With ninety minutes left, the scheduler checks every feasible order against the original deadlines.
+We restore power at nine thirty. Field C can start now. The farmer still sees no start time until the operator approves.
 
-## 01:09 · Defer
+## 01:09 · Phone
 
-C and D can finish by ten thirty. That leaves thirty minutes, too little for B. The operator approves this revision.
+The same private link now shows the revised turn. The farmer can read it in English or Hindi and confirm on a separate phone.
 
-## 01:17 · Phone
+## 01:17 · Ack
 
-On a phone, the farmer sees the new time for field C, from nine thirty to ten. The message is available in English and Hindi.
+The operator sees the confirmation. Zero minutes are added. Only recorded work advances the pump clock.
 
-## 01:27 · Receipt
+## 01:26 · Score
 
-The farmer confirms receipt. Notice that work recorded is still zero. Only the operator can record completed minutes in this workflow.
+First come would finish A and B. Our plan finishes A, C and D. That earns eight agreed points instead of four.
 
-## 01:37 · AWS
+## 01:34 · Sweep
 
-We also ran the same sequence on our Mumbai deployment. API Gateway invokes one Python Lambda. Each run is saved as a single DynamoDB item.
+We checked every possible whole minute outage after A. The optimiser scored higher in sixty cases, tied in seventy five, and never scored lower.
 
-## 01:48 · Logs
+## 01:44 · AWS
 
-CloudWatch shows the power cut at version four. A retry returns version four again. An old confirmation is rejected with a conflict.
+These are live sessions in Mumbai. API Gateway routes requests to Lambda. A conditional write saves the run in DynamoDB.
 
-## 01:57 · DynamoDB
+## 01:53 · Logs
 
-The same run closes at version nine. A conditional write protects the saved version when two updates arrive together.
+Here is a real retry. CloudWatch shows the same outage at version four. An old confirmation gets a conflict.
 
-## 02:06 · Score
+## 02:02 · DynamoDB
 
-Compare both plans after the outage. First come finishes A and B for four points. The revised plan finishes A, C and D for eight.
+The same session finishes at version nine. A private farmer link cannot change anyone else's turn.
 
-## 02:16 · Limits
+## 02:09 · End
 
-These points measure the team's chosen priorities. They cannot tell us how much water, money or crop yield a farmer saves.
+Try your own outage. Change a deadline. Send a turn to a second phone. See exactly when the plan changes.
 
-## 02:25 · Credits
+## 02:18 · Credits
 
-Raat Paani helps a coordinator explain who goes next and who must wait. Built by Cloud Racers for AWS Winter Hacks.
+We are Cloud Racers. We built Raat Paani so a change in the schedule can reach the farmer before the walk.

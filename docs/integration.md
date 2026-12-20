@@ -4,9 +4,11 @@
 
 Use the URL without a trailing slash or stage suffix. The HTTP API accepts the origin `http://localhost:5173`. The local SQLite server listens at `http://127.0.0.1:8765`. Both implement the [same contract](../shared/README.md).
 
-Use a private runtime prompt for the demo bearer token. Keep it out of frontend bundles, version control, videos, URLs and console logs. The token gives its holder write access to **all** demo runs. GET uses a random run ID and has no further access control. Use only fictional data. This prototype has no per-farmer authentication or production tenancy.
+The public React app uses the [sessions API](../shared/README.md). The initial view is bundled with the app. An approval, outage shortcut, private link or new plan creates an isolated run. The operator browser stores the session ID and the five keys in local storage. Keep that device private. A farmer opens a link containing only their own key in the fragment. The client sends that key as a bearer header. The server stores only key fingerprints. Never share the operator browser profile, reveal a private QR in a video, or log authentication headers.
 
-Open the [hosted dashboard](https://0n8me2hcxc.execute-api.ap-south-1.amazonaws.com/) for the guided four-field replay. Run settings accepts the private demo token for a connected run. The footer identifies the current mode. The browser persists the run ID and keeps the token in memory until refresh. Reconnect before writing again. The local React app talks to the Python server at the same origin. The original API inspector remains at `/replay` on the local server.
+Expiry is checked on every session request. Access stops at 24 hours. DynamoDB TTL removes expired records asynchronously. SQLite retains inaccessible records until its development database is removed. Sessions are limited to 96 accepted event IDs. API Gateway targets one session creation per second with a burst of five. Its throttle is best effort and does not cap billing. All inputs are restricted to the four fictional fields and the simulated night.
+
+The separate legacy /runs API below is for team testing. It accepts up to six fields. Its private team credential grants write access to legacy runs only. Anyone knowing a legacy run ID can read that example. The old API inspector remains available at /replay locally. The team token is never needed to try the public dashboard.
 
 For M4, use a single client. Keep one pending event object until its response arrives. A network retry must resend that exact object, including its original expected_version. Display current from a conflict and ask for a fresh decision.
 
@@ -50,11 +52,11 @@ foreach ($event in $events) {
 
 ### Persistence
 
-Each DynamoDB item holds run_id, version, status, revision and a JSON payload containing the run and accepted event fingerprints. Only the public run is returned. Every conditional write checks stored revision and version. Revision also tracks accepted no-ops so they cannot overwrite each other. A concurrent write triggers a consistent read and a fresh retry-ID check before a version comparison. The demo caps requests at 32 KiB and each run at 1,024 event IDs. No expiry is configured for saved runs.
+Each DynamoDB item holds run_id, version, status, revision and a JSON payload containing the run and accepted event fingerprints. Session rows also have expires_at for DynamoDB TTL. The response excludes event fingerprints and key hashes. Every conditional write checks stored revision and version. Revision also tracks accepted no-ops so they cannot overwrite each other. A concurrent write triggers a consistent read and a fresh retry-ID check before a version comparison. The demo caps requests at 32 KiB and legacy /runs at 1,024 event IDs. Legacy records do not expire automatically.
 
 ## AWS operations
 
-The deployed stack is `raat-paani-m2` in `ap-south-1`. A separate stack named `raat-paani-m2-artifacts` holds the private code bucket. The deployed SAM template uses the staged Lambda ZIP in S3. CloudFormation expands the SAM transform. The function only needs GetItem and PutItem on the runs table plus logging. The write credential is checked against a SHA-256 digest in Lambda. Log retention is seven days. HTTP Gateway throttles the demo. Requests and storage can incur charges.
+The deployed stack is `raat-paani-m2` in `ap-south-1`. A separate stack named `raat-paani-m2-artifacts` holds the private code bucket. The deployed SAM template uses the staged Lambda ZIP in S3. CloudFormation expands the SAM transform. The function only needs GetItem and PutItem on the runs table plus logging. The legacy write credential is checked against a SHA-256 digest in Lambda. Log retention is seven days. HTTP Gateway throttles the demo. Requests and storage can incur charges.
 
 The original deployment computer keeps its demo token in the current user's local application data under `RaatPaani/mumbai.token`. A teammate should receive it through a private channel or use the local demo. It is an application token, independent of AWS credentials.
 
@@ -80,7 +82,7 @@ URL=$(aws cloudformation describe-stacks --region ap-south-1 --stack-name raat-p
 python3 -m scripts.smoke "$URL" --token-file "$TOKEN_PATH"
 ```
 
-For an update to the existing stack, reuse its private token digest and original stack name. Changing the digest rotates the token. Update the API base in the client when moving stacks. Keep the allowed origin exact.
+For an update to the existing stack, reuse its private token digest and original stack name. Changing the digest rotates the team token. The dashboard uses same-origin requests. Keep the allowed origin exact.
 
 ### SAM local fallback
 

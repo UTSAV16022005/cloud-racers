@@ -8,7 +8,7 @@ STAGE = ROOT / "infrastructure" / "package"
 
 def stage():
     files = [ROOT / "backend" / name for name in
-             ("__init__.py", "api.py", "domain.py", "providers.py", "storage.py", "index.html")]
+             ("__init__.py", "api.py", "domain.py", "providers.py", "storage.py", "sessions.py", "index.html")]
     for package in ("optimization", "intelligence"):
         folder = ROOT / package
         if folder.is_dir():

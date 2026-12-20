@@ -1,61 +1,60 @@
+// Each run has one private operator credential and four independent invitation keys.
 import scenario from '../../shared/scenario.json'
-import events from '../../shared/events.json'
-import frames from '../../shared/replay.json'
-
-export const local = ['localhost','127.0.0.1'].includes(location.hostname)
-export const initial = frames[0]
-export const eventFor = run => events[run.version-1]
-export const storageKey = 'raat-paani-v2'
-let retry
-let credential = local ? 'local-demo' : ''
-export const connected = () => Boolean(credential)
-export const setToken = token => { credential = token.trim(); retry = null }
-
-async function request(path, body) {
-  const response = await fetch(path,body ? {
-    method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+credential},
-    body:JSON.stringify(body)
-  } : {cache:'no-store'})
-  const data = await response.json()
-  if (response.status === 409) {
-    retry = null
-    const error = Error('This plan changed on another screen. Review the updated times before continuing.')
-    error.current = data.current
-    throw error
-  }
-  if (!response.ok) throw Error(response.status===401?'Check your demo write token.':data.error||'Request failed')
-  return data
+import normal from '../../shared/normal.json'
+export const seed=scenario
+export const sample={...normal,activity:[]}
+export const local=['localhost','127.0.0.1'].includes(location.hostname)
+export const service=local?'Local SQLite':'AWS Mumbai'
+export const clock=m=>String(20+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+export const length=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')
+const name='rp-session-3'
+const hash=location.hash.slice(1)
+export const remote=hash.startsWith('turn=')
+const invitation=remote?hash.slice(5).split('.'):null
+let session=remote?{id:invitation[0],key:invitation[1]}:JSON.parse(localStorage.getItem(name)||'null')
+export const hasSession=()=>!!session
+export const turnLink=field=>location.origin+'/#turn='+session.id+'.'+session.keys[field]
+let pending
+async function call(path,body,key){
+  const headers={}
+  if(key)headers.Authorization='Bearer '+key
+  if(body)headers['Content-Type']='application/json'
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),13000)
+  try{
+    const res=await fetch('/sessions'+path,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+      headers,redirect:'error',cache:'no-store',signal:controller.signal})
+    if(res.status===429)throw Error('Too many requests. Wait a few seconds and retry.')
+    if(res.status>=500)throw Error('Service temporarily unavailable. Check the saved state before continuing.')
+    const data=await res.json()
+    if(!res.ok){
+      const e=new Error(data.current?'Plan changed on another device. Check the new schedule and try again.':data.error||'Could not load this turn.')
+      e.current=data.current
+      e.code=res.status
+      throw e
+    }
+    return data
+  }catch(e){
+    if(e.name==='AbortError'||e instanceof TypeError)throw Error('Connection lost. Reconnect to check the latest plan.')
+    throw e
+  }finally{clearTimeout(timer)}
 }
-
-export async function start() {
-  retry = null
-  return credential ? request('/runs',scenario) : initial
+export async function create(input=seed){
+  const {keys,...run}=await call('',input)
+  session={id:run.run_id,keys}
+  localStorage.setItem(name,JSON.stringify(session))
+  pending=null
+  return run
 }
-
-export async function read() {
-  const saved = localStorage.getItem(storageKey)
-  if (!saved) return initial
-  if (/^rp-[0-9a-f]{32}$/.test(saved)) return request('/runs/'+saved)
-  return frames[Number(saved)-1] || initial
-}
-
-export function save(run) {
-  localStorage.setItem(storageKey,run.run_id==='rp-demo'?String(run.version):run.run_id)
-}
-
-export async function advance(run) {
-  if (!credential && run.run_id==='rp-demo') return frames[run.version]
-  if (!credential) throw Error('Reconnect with the demo token to update this saved run.')
-  if (run.run_id==='rp-demo') {
-    if(run.version!==1) throw Error('Start a new saved run first.')
-    run=await start()
-    save(run)
-  }
-  const event=eventFor(run)
-  if(!event) throw Error('No more actions in this scenario.')
-  if(!retry || retry.id!==run.run_id || retry.body.expected_version!==run.version)
-    retry={id:run.run_id,body:{...event,event_id:crypto.randomUUID()}}
-  const state=await request('/runs/'+run.run_id+'/events',retry.body)
-  retry=null
-  return state
+export function forget(){localStorage.removeItem(name);session=null;pending=null}
+export const read=()=>session?call('/'+session.id,null,remote?session.key:session.keys.operator):Promise.resolve(sample)
+export const options=()=>call('/'+session.id+'/options',null,session.keys.operator)
+export async function send(run,type,changes={},field){
+  const data={type,expected_version:run.version,at_min:run.at_min,...changes}
+  const fingerprint=JSON.stringify([run.run_id,data])
+  if(pending?.fingerprint!==fingerprint)pending={fingerprint,event:{...data,event_id:crypto.randomUUID()}}
+  const key=remote?session.key:session.keys[field||'operator']
+  const result=await call('/'+run.run_id+'/events',pending.event,key)
+  pending=null
+  return field&&!remote?read():result
 }

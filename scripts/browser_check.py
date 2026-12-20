@@ -1,71 +1,146 @@
-"""Browser acceptance test. Requires Playwright and a running server."""
+"""End-to-end browser checks with independent operator and farmer storage."""
 import argparse
-import os
 from pathlib import Path
+import os
 from playwright.sync_api import sync_playwright
 
 
-def check(browser, base, mobile, shots):
-    page = browser.new_page(viewport=dict(width=360 if mobile else 1366, height=820 if mobile else 920))
-    page.set_default_timeout(9000)
-    errors = []
-    page.on("pageerror", lambda exc: errors.append(str(exc)))
+def check(browser, base, shots, mobile=False):
+    desk=browser.new_context(viewport={"width":360 if mobile else 1366,"height":900})
+    phone=browser.new_context(viewport={"width":360,"height":820})
+    desk.set_default_timeout(15000)
+    phone.set_default_timeout(15000)
+    op=desk.new_page()
+    farmer=phone.new_page()
+    errors=[]
+    for p in [op,farmer]:
+        p.on("pageerror",lambda exc: errors.append(str(exc)))
 
-    def shot(name):
-        assert not errors, errors
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+    def shot(p,name):
+        assert not errors,errors
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"),name
         if shots:
-            prefix = "phone-" if mobile else "desktop-"
-            page.screenshot(path=str(shots / (prefix + name + ".png")), full_page=True)
+            prefix="phone-" if p is farmer else "mobile-" if mobile else "desktop-"
+            p.evaluate("document.fonts.ready")
+            p.wait_for_timeout(280)
+            p.screenshot(path=str(shots/(prefix+name+".png")),full_page=True)
 
-    def step(label, version):
-        page.get_by_role("button", name=label, exact=True).first.click()
-        page.locator("footer").get_by_text("· v" + str(version)).wait_for()
+    def click(p,name):
+        p.get_by_role("button",name=name,exact=True).first.click()
 
-    page.goto(base)
-    page.get_by_text("Approve plan", exact=True).wait_for()
-    page.evaluate("document.fonts.ready")
-    shot("plan")
-    step("Approve plan", 2)
-    step("Record A · 45 min", 3)
-    shot("before")
-    step("Power off", 4)
-    page.reload()
-    page.get_by_text("Pump paused", exact=True).wait_for()
-    shot("paused")
-    step("Restore power", 5)
-    page.get_by_text("Field B waits.", exact=True).wait_for()
-    shot("restored")
-    step("Approve revision", 6)
-    step("Open farmer view", 6)
-    page.get_by_text("Confirm my turn", exact=True).wait_for()
-    shot("farmer")
-    page.get_by_role("button",name="हिन्दी").click()
-    shot("hindi")
-    page.get_by_role("button",name="English").click()
-    step("Confirm my turn", 7)
-    page.get_by_text("Receipt confirmed", exact=False).wait_for()
-    shot("receipt")
-    step("Return to operator", 7)
-    step("Compare plans", 7)
-    shot("comparison")
-    step("Record C · 30 min", 8)
-    step("Record D · 30 min", 9)
-    page.get_by_text("3 fields complete", exact=True).wait_for()
-    shot("complete")
-    print("PASS", "phone" if mobile else "desktop", page.locator("footer").inner_text().splitlines()[0])
-    page.close()
+    def version(p,v):
+        p.get_by_text("· v"+str(v),exact=False).first.wait_for()
+
+    def share():
+        click(op,"Share turn")
+        link=op.get_by_role("link",name="Open turn").get_attribute("href")
+        assert link.startswith(base.rstrip("/")+"/#turn=")
+        click(op,"Close")
+        farmer.goto(link)
+        farmer.locator(".pass").wait_for()
+
+    op.goto(base)
+    op.get_by_text("Field A goes first").wait_for()
+    shot(op,"plan")
+    if mobile:
+        click(op,"Try outage")
+    else:
+        click(op,"Approve plan")
+        version(op,2)
+        click(op,"Finish A · 45 min")
+        version(op,3)
+        shot(op,"before")
+        share()
+        farmer.get_by_text("20:45 – 21:15").wait_for()
+        click(op,"Power off")
+    version(op,4)
+    op.reload()
+    op.get_by_text("Pump timeline").wait_for()
+    op.get_by_text("Next · C → D").wait_for()
+    shot(op,"paused")
+    click(op,"21:45")
+    op.get_by_text("Next · C → D").wait_for()
+    shot(op,"edge")
+    click(op,"21:46")
+    op.get_by_text("Next · D",exact=True).wait_for()
+    shot(op,"late")
+    if not mobile:
+        click(farmer,"Refresh")
+        farmer.get_by_text("Power is off",exact=True).wait_for()
+        assert not farmer.get_by_text("20:45 – 21:15").count()
+        shot(farmer,"hold")
+    click(op,"90m")
+    assert op.get_by_text("Next · D",exact=True).count()==1
+    shot(op,"delay")
+    click(op,"45m")
+    click(op,"Restore power at 21:30")
+    version(op,5)
+    op.get_by_text("Field B waits.",exact=True).wait_for()
+    shot(op,"restored")
+    if not mobile:
+        click(farmer,"Refresh")
+        farmer.get_by_text("Wait for approval",exact=True).wait_for()
+        assert not farmer.get_by_text("Confirm my turn",exact=True).count()
+    click(op,"Approve revision")
+    version(op,6)
+    if mobile:
+        share()
+    else:
+        click(farmer,"Refresh")
+    farmer.get_by_text("21:30 – 22:00",exact=True).wait_for()
+    shot(farmer,"farmer")
+    click(farmer,"हिन्दी")
+    shot(farmer,"hindi")
+    click(farmer,"English")
+    click(farmer,"Confirm my turn")
+    farmer.get_by_text("Turn confirmed",exact=True).wait_for()
+    shot(farmer,"receipt")
+    click(op,"Refresh plan")
+    version(op,7)
+    shot(op,"comparison")
+    click(op,"Finish C · 30 min")
+    version(op,8)
+    click(op,"Finish D · 30 min")
+    version(op,9)
+    op.get_by_text("3 of 4 complete").wait_for()
+    shot(op,"complete")
+    click(op,"Activity")
+    shot(op,"activity")
+    print("PASS", "360px" if mobile else "desktop", "and separate 360px farmer through v9",flush=True)
+    desk.close()
+    phone.close()
+
+
+def custom(browser,base):
+    p=browser.new_page(viewport=dict(width=390,height=844))
+    p.set_default_timeout(12000)
+    p.goto(base)
+    def click(name):p.get_by_role("button",name=name,exact=True).first.click()
+    click("Edit requests")
+    p.get_by_label("Minutes A").fill("35")
+    p.get_by_label("Priority B").select_option("3")
+    click("Create new plan")
+    p.get_by_text("35 min remaining",exact=False).first.wait_for()
+    click("Approve plan")
+    click("Partial work")
+    click("Save through 20:15")
+    click("Power off")
+    p.get_by_text("15 confirmed minutes preserved").wait_for()
+    click("Restore power at 21:00")
+    p.get_by_text("Field A waits.",exact=True).wait_for()
+    print("PASS custom requests, priorities and partial progress",flush=True)
+    p.close()
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("base", default="http://127.0.0.1:8765/", nargs="?")
-    p.add_argument("--shots", type=Path)
-    args = p.parse_args()
-    if args.shots:
-        args.shots.mkdir(exist_ok=True, parents=True)
+    parser=argparse.ArgumentParser()
+    parser.add_argument("base",default="http://127.0.0.1:8765/",nargs="?")
+    parser.add_argument("--shots",type=Path)
+    args=parser.parse_args()
+    if args.shots:args.shots.mkdir(exist_ok=True,parents=True)
     with sync_playwright() as driver:
-        browser = driver.chromium.launch(executable_path=os.getenv("CHROME_PATH"))
-        for mobile in [False, True]:
-            check(browser, args.base, mobile, args.shots)
+        browser=driver.chromium.launch(executable_path=os.getenv("CHROME_PATH"))
+        for mobile in [False,True]:
+            check(browser,args.base,args.shots,mobile)
+        custom(browser,args.base)
         browser.close()

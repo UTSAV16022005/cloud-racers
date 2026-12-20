@@ -17,6 +17,9 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
       AttributeDefinitions:
         - AttributeName: run_id
           AttributeType: S
@@ -37,6 +40,10 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 10
         ThrottlingRateLimit: 5
+      RouteSettings:
+        'POST /sessions':
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 1
   RunHandler:
     Type: AWS::Serverless::Function
     Properties:
@@ -55,6 +62,30 @@ Resources:
               Action: [dynamodb:GetItem, dynamodb:PutItem]
               Resource: !GetAtt Runs.Arn
       Events:
+        StartSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /sessions
+        GetSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /sessions/{id}
+        UpdateSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /sessions/{id}/events
+        RestoreOptions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /sessions/{id}/options
         Dashboard:
           Type: HttpApi
           Properties:

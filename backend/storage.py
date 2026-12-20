@@ -40,6 +40,8 @@ class Dynamo:
         state = item["state"]
         row = dict(run_id=state["run_id"], version=state["version"], status=state["status"],
                    revision=item["revision"], payload=json.dumps(item, separators=(",", ":")))
+        if "expires_at" in state:
+            row["expires_at"] = state["expires_at"]
         condition = dict(ConditionExpression="attribute_not_exists(run_id)")
         if previous is not None:
             condition = dict(ConditionExpression="revision = :old AND #v = :version",

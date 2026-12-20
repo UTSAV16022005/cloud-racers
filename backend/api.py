@@ -12,7 +12,7 @@ import time
 import uuid
 from functools import lru_cache
 
-from . import domain
+from . import domain, sessions
 from .storage import Dynamo, SQLite
 
 MAX_EVENTS = 1024
@@ -43,11 +43,16 @@ def process(store, key, event):
         domain.validate_event(event)
         if event["expected_version"] != state["version"]:
             return 409, dict(error="Stale version", current=state), "version_conflict"
-        if len(item["processed_ids"]) >= MAX_EVENTS:
+        limit = 96 if "access" in item else MAX_EVENTS
+        if len(item["processed_ids"]) >= limit:
             raise domain.Invalid("Demo event limit reached")
         revision = item["revision"]
         item["prior_version"] = state["version"]
+        if "access" in item:
+            sessions.guard(state, event)
         domain.apply(state, event)
+        if "access" in item and state["version"] != item["prior_version"]:
+            state["activity"].append({k: event[k] for k in ("type", "field_id", "at_min", "done_min") if k in event})
         item["processed_ids"][eid] = fingerprint
         item["revision"] += 1
         if store.save(item, revision):
@@ -83,7 +88,11 @@ def cloud_store():
 def route(request, store, token_hash, log):
     http = request["requestContext"]["http"]
     method, path = http["method"], http["path"]
+    if path == "/sessions" or path.startswith("/sessions/"):
+        return sessions.route(request, store or cloud_store(), log, parse_body, process)
     match = re.fullmatch(r"/runs/([A-Za-z0-9_-]{1,64})(/events)?", path)
+    if match and match[1].startswith("s-"):
+        return 404, {"error": "Unknown run"}, "missing"
     if method == "GET" and match and not match[2]:
         log.update(run_id=match[1], event_type="READ")
         return process(store or cloud_store(), match[1], None)
@@ -132,6 +141,7 @@ def handler(event, context):
     if http["method"] == "GET" and http["path"] == "/":
         return dict(statusCode=200, headers={"content-type": "text/html; charset=utf-8",
                     "cache-control": "no-cache", "referrer-policy": "no-referrer",
-                    "x-frame-options": "DENY", "x-content-type-options": "nosniff"},
+                    "x-frame-options": "DENY", "x-content-type-options": "nosniff",
+                    "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"},
                     body=Path(__file__).with_name("index.html").read_text(encoding="utf-8"))
     return handle(event, token_hash=os.environ.get("WRITE_TOKEN_SHA256"))

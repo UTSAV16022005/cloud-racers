@@ -1,0 +1,91 @@
+{
+  "scope": "Fixed four-field scenario with A finished. Every whole-minute outage from 1 to 135 min, equally weighted.",
+  "cases": 135,
+  "oracle_matches": 135,
+  "higher_priority": 60,
+  "equal_priority": 75,
+  "lower_priority": 0,
+  "extra_field": 45,
+  "mean_point_gain": 1.556,
+  "ranges": [
+    {
+      "first": 46,
+      "until": 60,
+      "plans": {
+        "optimised": {
+          "completed": 3,
+          "points": 8,
+          "order": [
+            "C",
+            "D"
+          ]
+        },
+        "baseline": {
+          "completed": 3,
+          "points": 6,
+          "order": [
+            "B",
+            "D"
+          ]
+        }
+      }
+    },
+    {
+      "first": 61,
+      "until": 105,
+      "plans": {
+        "optimised": {
+          "completed": 3,
+          "points": 8,
+          "order": [
+            "C",
+            "D"
+          ]
+        },
+        "baseline": {
+          "completed": 2,
+          "points": 4,
+          "order": [
+            "B"
+          ]
+        }
+      }
+    },
+    {
+      "first": 106,
+      "until": 135,
+      "plans": {
+        "optimised": {
+          "completed": 2,
+          "points": 5,
+          "order": [
+            "D"
+          ]
+        },
+        "baseline": {
+          "completed": 2,
+          "points": 5,
+          "order": [
+            "D"
+          ]
+        }
+      }
+    },
+    {
+      "first": 136,
+      "until": 180,
+      "plans": {
+        "optimised": {
+          "completed": 1,
+          "points": 3,
+          "order": []
+        },
+        "baseline": {
+          "completed": 1,
+          "points": 3,
+          "order": []
+        }
+      }
+    }
+  ]
+}

@@ -163,3 +163,155 @@ footer>span:nth-child(2){order:3;width:100%}
 .idle b{font-size:10px}
 .farmer h1{font-size:26px}
 }
+
+/* Session controls and the two-device handoff */
+.tools .new,.modal .primary,.outlook .primary{width:auto;padding:10px 15px;color:white;background:#086458;border:0}
+.tools .new:hover,.modal .primary:hover,.outlook .primary:hover{background:#104941}
+.eyebrow{color:var(--teal);margin-bottom:4px}
+.date strong,.actions,.guide,.controls,.frozen,.buttons,.invite small,.editrow,.log,.lab,.presets{display:flex;align-items:center;gap:10px}
+.date strong{color:#057461;gap:6px}
+.date .offline{color:#ae4323}
+.header,.remote{display:flex;justify-content:space-between}
+.hero{min-height:267px}
+.hero .actions{margin-top:24px;flex-wrap:wrap}
+.actions .primary{margin:0}
+.ghost{color:white;background:#13343cbd;border:1px solid #ffffff77;padding:12px 17px}
+.ghost:hover{background:#123f43}
+.dark .dot{background:#ffc177}
+.frozen{padding:12px 0;color:#e0ebcd}
+.frozen svg{width:19px}
+.guide{padding:12px 20px;margin:17px 0;border-radius:14px;background:#e3f1ea;color:#164f46;border:1px solid #cce5d8;font-size:13px;gap:14px}
+.guide>svg{flex-shrink:0;width:20px}
+.guide button{padding:7px 10px;border:1px solid #1d745225;white-space:nowrap}
+.guide>button,.controls{margin-left:auto}
+.receipt span{display:block;font-size:12px;margin-top:2px}
+.controls{flex-wrap:wrap}
+.controls button:first-child,.presets button[aria-pressed=true]{background:#0c695a;color:white}
+.track{gap:0}
+.slot{align-items:start;justify-content:start;text-align:left;overflow:hidden;border-radius:0;border-left:2px solid white;grid-template-rows:auto auto;white-space:nowrap;line-height:1.4}
+.slot:first-child{border-left:none}
+button.slot:hover{filter:brightness(.94)}
+button.slot:focus-visible{outline-offset:-4px}
+.narrow{padding-inline:4px;justify-content:center;text-align:center}
+.narrow .long,.micro>*{display:none}
+.narrow .short{display:inline}
+.narrow b{justify-content:center}
+.tracktitle{letter-spacing:.1px}
+.listrow{grid-template-columns:1.08fr 1fr .8fr .8fr 1fr 92px;padding:8px 4px}
+.listrow button{font-size:14px;padding:8px 0}
+.listrow button:last-child{color:var(--teal)}
+.listrow svg{color:currentColor}
+.listrow .badge{max-width:100%}
+.outlook{margin-top:18px;border:1px solid #a3cabf}
+.outlook h2 svg{width:19px}
+.lab{margin:16px 0 20px;gap:32px}
+.lab>div{flex:1}
+.lab strong{font-size:23px;letter-spacing:-.5px}
+.lab input{display:block;width:100%;accent-color:#047567;margin:10px 0 15px;cursor:pointer}
+.presets{justify-content:space-between;gap:4px}
+.presets button{background:#edf3f0;font-size:13px;flex:1}
+.results{background:#edf6f1;padding:20px;border-radius:14px}
+.results b{font-size:17px}
+.results p,.explain p,.edit p,.history p,.invite p{margin-top:12px;color:#496461;line-height:1.6}
+.modal{color:inherit;width:min(480px,94%);border:0;box-shadow:0 25px 80px #051a2244;border-radius:20px;padding:23px;max-height:90dvh}
+.modal::backdrop{background:#031c25a1;backdrop-filter:blur(3px)}
+.modal .full,.full{width:100%;margin-top:12px}
+.invite{text-align:center}
+.qr{display:grid;place-items:center;padding:14px 0}
+.invite p{margin:3px 0 16px}
+.invite small{margin-top:16px;color:#516762;text-align:left;font-size:12px}
+.invite small svg{flex-shrink:0;width:16px}
+.buttons>*{flex:1}
+a.outline{display:inline-flex;justify-content:center;align-items:center;border-radius:8px;text-decoration:none;gap:6px;font-weight:750}
+a.outline svg{width:16px}
+.buttons>*{height:43px}
+.editrow,.log{display:grid;grid-template-columns:50px 1fr 1.17fr .8fr;margin-top:12px;gap:9px}
+.editrow span{font-size:12px;color:var(--muted)}
+.edit label{display:block;margin-top:18px}
+select,input:not([type=range]){padding:10px 8px;border-radius:9px;background:white;color:#183837;font:inherit;font-size:14px;border:1px solid #b9d2c9;width:100%;min-width:0}
+.edit label input{margin:8px 0}
+.log{grid-template-columns:75px auto 40px;border-top:1px solid var(--border);padding:14px 0 4px}
+.log time,.log small{color:var(--muted);font-variant-numeric:tabular-nums}
+.history p{margin-bottom:14px}
+.farmerWrap{text-align:center}
+.pass{padding:24px 14px;border-radius:18px;background:#f0f4f3;margin:18px 0}
+.pass.ready{background:#def5e8}
+.pass h1{font-size:24px;letter-spacing:-.6px;margin:7px 0 12px}
+.pass strong{font-size:32px;letter-spacing:-.9px}
+.pass p{margin:6px auto;max-width:330px;line-height:1.6}
+.fine{font-size:13px;color:#516b66;margin:13px auto 16px}
+.farmer .row .fine{margin:0}
+.farmer .row:last-child{margin-top:12px}
+.farmer .wide{margin-top:0}
+.farmer[lang=hi]{line-height:1.65}
+.notice[role=alert]{flex-wrap:wrap}
+@media(min-width:751px) and (max-width:960px){
+nav button{padding:7px 10px}
+.top .brand{font-size:19px}
+.hero .actions button{padding:10px;font-size:13px}
+.guide{gap:7px}
+.controls{gap:3px;max-width:400px}
+}
+@media(max-width:750px){
+.top.remote{display:flex}
+nav button{padding:8px 0;font-size:12px;gap:4px}
+.tools .new{height:34px;font-size:12px;padding:7px 10px;gap:4px}
+.head,.listrow{grid-template-columns:1.05fr 1fr .78fr 1.14fr 34px;padding-inline:0}
+.listrow button{font-size:11px;gap:4px}
+.listrow i{width:7px;height:7px}
+.listrow button:last-child span{display:none}
+.listrow button:last-child{justify-self:center}
+.listrow .badge{font-size:10px;padding:4px 5px}
+.hero{min-height:222px;padding:20px}
+.hero h1{font-size:30px;max-width:100%}
+.hero .actions{gap:7px;margin-top:19px}
+.hero .actions button{padding:11px 10px;font-size:12px;gap:5px}
+.hero p{max-width:none;font-size:13px}
+.heading{gap:9px;margin:15px 0}
+.heading h1{font-size:23px}
+.eyebrow{font-size:10px;margin-bottom:2px}
+.date{flex-wrap:wrap}
+.guide{padding:12px 14px;gap:8px;font-size:12px;align-items:start}
+.guide>button{display:none}
+.receipt{flex-wrap:wrap}
+.controls{width:100%;gap:4px}
+.controls button{padding:9px 5px;gap:3px;font-size:11px;flex:1}
+.controls svg{display:none}
+.overview{display:flex;flex-direction:column}
+.conditions{padding:13px 16px}
+.conditions .weather{margin-bottom:0}
+.conditions .weather strong{font-size:22px}
+.conditions .power{margin-top:7px;padding-top:8px}
+.conditions .tiny{display:none}
+.conditions .meter{margin-bottom:2px}
+.slot{justify-content:center;text-align:center;border-left-width:1px}
+.slot b{gap:2px}
+.slot b svg{width:11px}
+.narrow{padding-inline:0}
+.narrow b{font-size:10px}
+.narrow small span{display:none}
+.lab{display:grid;gap:14px}
+.outlook .tag{display:none}
+.outlook h2{font-size:15px}
+.outlook .primary{width:100%}
+.results{padding:14px;font-size:13px}
+.results b{font-size:14px}
+.modal{padding:16px}
+.editrow{grid-template-columns:32px 1fr 1.3fr .8fr;gap:5px}
+.editrow select,.editrow input{padding:8px 4px}
+.farmer{padding:18px}
+.invite .buttons{gap:5px}
+.invite .buttons button,.invite .buttons a{font-size:12px;padding:8px}
+}
+@media(max-width:365px){.controls button{font-size:10px}.timeline .badge{font-size:10px}.hero h1{font-size:26px}.hero .actions button{font-size:11px}.guide{gap:5px}.top .brand{font-size:18px}.line h2{font-size:15px}.head,.listrow{font-size:10px}.listrow button{font-size:10px}.heading{gap:6px}}
+@media(prefers-reduced-motion:no-preference){
+@keyframes appear{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal[open],.outlook,.farmer,.results,.history{animation:appear .2s ease-out}
+.spin{animation:spin 1s infinite linear}
+}
+.cutoff{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;margin-bottom:8px;border-top:1px solid var(--border)}
+.cutoff p{font-size:13px;color:#536a65}
+.cutoff .presets{gap:5px}
+.cutoff button{padding:8px 13px}
+.dark{box-shadow:inset -180px 0 120px #0c123f55}
