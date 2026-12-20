@@ -55,6 +55,12 @@ Resources:
               Action: [dynamodb:GetItem, dynamodb:PutItem]
               Resource: !GetAtt Runs.Arn
       Events:
+        Dashboard:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /
         CreateRun:
           Type: HttpApi
           Properties:

@@ -27,7 +27,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def run_api(self):
         path = urlsplit(self.path).path
-        if self.command == "GET" and path == "/":
+        if self.command == "GET" and path in ("/", "/replay"):
+            if path == "/":
+                return self.reply(200, Path(__file__).with_name("index.html").read_bytes(), "text/html; charset=utf-8")
             self.reply(200, Path(__file__).with_name("replay.html").read_bytes(), "text/html; charset=utf-8")
             return
         if self.command == "GET" and path in ("/scenario.json", "/events.json"):

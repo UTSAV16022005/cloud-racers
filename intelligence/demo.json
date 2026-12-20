@@ -1,0 +1,10 @@
+{
+  "status": "DEMO",
+  "source": "Synthetic cold-night fixture",
+  "location": "Demo village, India",
+  "source_time": "2026-12-17T20:00:00+05:30",
+  "retrieved_at": "2026-12-17T18:00:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "units": {"temp_c": "°C", "dew_point_c": "°C", "wind_kmh": "km/h"},
+  "temp_c": 4, "dew_point_c": 2, "wind_kmh": 5
+}

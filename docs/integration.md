@@ -6,7 +6,7 @@ Use the URL without a trailing slash or stage suffix. The HTTP API accepts the o
 
 Use a private runtime prompt for the demo bearer token. Keep it out of frontend bundles, version control, videos, URLs and console logs. The token gives its holder write access to **all** demo runs. GET uses a random run ID and has no further access control. Use only fictional data. This prototype has no per-farmer authentication or production tenancy.
 
-For a quick browser test against the deployed Mumbai API, stop any other development server on 5173 first, run `python -m backend.local --port 5173` and open [the AWS replay](http://localhost:5173/?aws). Check for the AWS Mumbai label. The page sends the entered demo token directly to the API. Only the run ID persists after refresh. Re-enter the token for another write. The ordinary page without the query uses local storage on the server. This is a backend test page, separate from M4’s React app.
+Open the [hosted dashboard](https://0n8me2hcxc.execute-api.ap-south-1.amazonaws.com/) for the guided four-field replay. Run settings accepts the private demo token for a connected run. The footer identifies the current mode. The browser persists the run ID and keeps the token in memory until refresh. Reconnect before writing again. The local React app talks to the Python server at the same origin. The original API inspector remains at `/replay` on the local server.
 
 For M4, use a single client. Keep one pending event object until its response arrives. A network retry must resend that exact object, including its original expected_version. Display current from a conflict and ask for a fresh decision.
 
@@ -45,8 +45,8 @@ foreach ($event in $events) {
 
 - Export `optimization.scheduler.plan(state)` and `optimization.baseline.baseline(state)`. Each gets a private copy after weather resolution. Start at `state["at_min"]`, use the original `window_min`, and subtract cumulative `done_min`. Return only future turns under slots, plus deferred entries with field_id and reason. Preserve confirmed history in the API layer. The adapter checks timing, unique assignments and complete coverage. It derives counts from field IDs.
 - Export `intelligence.weather.get_weather(location, window)`. The location is a text label. The second argument contains start, window_min and weather_mode. Return JSON-safe data with status LIVE, STALE, DEMO or UNAVAILABLE and source_time. Enforce a short network timeout in the provider. Coordinator priorities stay unchanged.
-- The included fallback is exhaustive for up to six fields. The sample forecast is synthetic and uses the run start as its source time. LIVE needs a location and returns UNAVAILABLE without M3. No live weather has been verified.
-- After integration run both test commands in the root README. Review any intentional fixture changes before running `python -m scripts.fixtures --write`. The staging script copies Python and JSON from the teammate packages. If they introduce nonstandard dependencies, package those for Lambda before redeploying.
+- The scheduler checks all feasible prefixes for up to six fields. The fixed synthetic sample is dated 17 December at 20:00 IST. LIVE accepts Bengaluru. The local adapter returned a correctly matched hour from Open-Meteo on 20 December. The demo never switches to actual weather automatically.
+- Review intentional fixture changes before running `python -m scripts.fixtures --write`. Rebuild the dashboard afterwards. The staging script copies the compiled dashboard, Python modules and JSON samples. If the modules introduce nonstandard dependencies, package those for Lambda before redeploying.
 
 ### Persistence
 

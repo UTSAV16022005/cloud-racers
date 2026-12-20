@@ -10,3 +10,5 @@ tmp/
 *.zip
 .local/
 .pytest_cache/
+node_modules/
+output/
