@@ -1,0 +1,132 @@
+{
+  "region": "ap-south-1",
+  "date": "2026-12-20",
+  "item": {
+    "revision": {
+      "N": "9"
+    },
+    "run_id": {
+      "S": "rp-…46cf2b"
+    },
+    "status": {
+      "S": "CLOSED"
+    },
+    "version": {
+      "N": "9"
+    }
+  },
+  "logs": [
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "CREATE",
+      "version": 1,
+      "status_code": 201,
+      "outcome": "created",
+      "duration_ms": 2364.67
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "APPROVE",
+      "version": 2,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 33.67
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "POWER_OFF",
+      "version": 2,
+      "status_code": 409,
+      "outcome": "version_conflict",
+      "duration_ms": 3.15
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "PROGRESS",
+      "version": 3,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 11.42
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "POWER_OFF",
+      "version": 4,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 11.51
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "POWER_OFF",
+      "version": 4,
+      "status_code": 200,
+      "outcome": "replay",
+      "duration_ms": 3.79
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "READ",
+      "version": 4,
+      "status_code": 200,
+      "outcome": "read",
+      "duration_ms": 3.31
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "ACK",
+      "version": 4,
+      "status_code": 409,
+      "outcome": "version_conflict",
+      "duration_ms": 3.55
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "POWER_ON",
+      "version": 5,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 19.42
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "APPROVE",
+      "version": 6,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 16.21
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "ACK",
+      "version": 7,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 18.3
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "PROGRESS",
+      "version": 8,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 8.39
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "PROGRESS",
+      "version": 9,
+      "status_code": 200,
+      "outcome": "accepted",
+      "duration_ms": 7.43
+    },
+    {
+      "run_id": "rp-…46cf2b",
+      "event_type": "READ",
+      "version": 9,
+      "status_code": 200,
+      "outcome": "read",
+      "duration_ms": 3.07
+    }
+  ]
+}

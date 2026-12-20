@@ -16,3 +16,5 @@ Use Content-Type application/json. Invalid inputs return 422, malformed JSON 400
 - slots contains confirmed history followed by planned turns. history_count marks the split. outages contains minute intervals with null for an open end. review lists elapsed turns with unconfirmed time. fields[].done_min is authoritative.
 - metrics.optimised and metrics.baseline count projected completions and agreed priority points including already finished fields. metrics.confirmed counts actual completions. The comparison shares the same confirmed history.
 - The replay starts at 20:00 IST. Expect normal at v1, paused at v4, restored at v5, ACK at v7 and CLOSED at v9. Use normal.json, paused.json and restored.json for offline development.
+- replay.json contains all nine full responses for the browser demo. messages maps a field ID to English and Hindi text under en and hi. The UI presents turn instructions only after approval.
+- For a live forecast, send weather_mode LIVE, location Bengaluru and a start timestamp with UTC offset inside the forecast window. The four-field example always uses DEMO.

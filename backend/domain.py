@@ -3,6 +3,8 @@
 import re
 from datetime import datetime
 from . import providers
+from intelligence.messages import messages
+from optimization.replan import freeze
 
 
 class Invalid(ValueError):
@@ -36,6 +38,7 @@ def validate_scenario(data):
         raise Invalid("Expected ISO start with UTC offset") from None
     require(dt.utcoffset() is not None and not dt.second and not dt.microsecond,
             "Include the UTC offset and start at a whole minute")
+    require(2000 <= dt.year <= 2099, "Use a year between 2000 and 2099")
     integer(data["window_min"], 1)
     require(data["weather_mode"] in ("DEMO", "LIVE"), "Expected DEMO or LIVE")
     if "location" in data or data["weather_mode"] == "LIVE":
@@ -96,24 +99,16 @@ def create(data, run_id):
     state = dict(data, run_id=run_id, version=1, at_min=0, acknowledgements={},
                  slots=[], history_count=0, outages=[], review=[])
     propose(state)
+    state["messages"] = messages(state)
     return state
 
 
 def pause(state, at):
-    fields = {f["id"]: f for f in state["fields"]}
-    n = state["history_count"]
-    history = state["slots"][:n]
-    review = set(state["review"])
-    for s in state["slots"][n:]:
-        end = s["end_min"] - providers.remaining(fields[s["field_id"]])
-        if end > s["start_min"]:
-            history.append(dict(s, end_min=end))
-        if end < min(at, s["end_min"]):
-            review.add(s["field_id"])
+    history, review = freeze(state, at)
     state["outages"].append(dict(start_min=at, end_min=None))
     confirmed = totals(state)
     state.update(status="PAUSED", slots=history, history_count=len(history), baseline_slots=history,
-                 acknowledgements={}, review=sorted(review), deferred=[],
+                 acknowledgements={}, review=review, deferred=[],
                  metrics=dict(confirmed=confirmed, optimised=confirmed, baseline=confirmed))
 
 
@@ -123,7 +118,7 @@ def apply(state, event):
     integer(at, state["at_min"], state["window_min"])
     active = state["slots"][state["history_count"]:]
     if kind == "POWER_OFF":
-        require(status != "PAUSED", "Already paused")
+        require(status != "PAUSED" and at < state["window_min"], "No active power window")
         pause(state, at)
     elif kind == "POWER_ON":
         require(status == "PAUSED" and at > state["at_min"], "Expected a later restoration")
@@ -156,3 +151,4 @@ def apply(state, event):
                 state["status"] = "CLOSED"
     state["at_min"] = at
     state["version"] += 1
+    state["messages"] = messages(state)

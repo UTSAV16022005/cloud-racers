@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+from pathlib import Path
 import re
 import time
 import uuid
@@ -127,4 +128,10 @@ def handle(request, store=None, token_hash=None):
 
 
 def handler(event, context):
+    http = event["requestContext"]["http"]
+    if http["method"] == "GET" and http["path"] == "/":
+        return dict(statusCode=200, headers={"content-type": "text/html; charset=utf-8",
+                    "cache-control": "no-cache", "referrer-policy": "no-referrer",
+                    "x-frame-options": "DENY", "x-content-type-options": "nosniff"},
+                    body=Path(__file__).with_name("index.html").read_text(encoding="utf-8"))
     return handle(event, token_hash=os.environ.get("WRITE_TOKEN_SHA256"))

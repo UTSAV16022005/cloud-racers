@@ -67,9 +67,16 @@
   "review": [],
   "weather": {
     "status": "DEMO",
-    "location": "Demo village, India",
     "source": "Synthetic cold-night fixture",
+    "location": "Demo village, India",
     "source_time": "2026-12-17T20:00:00+05:30",
+    "retrieved_at": "2026-12-17T18:00:00+05:30",
+    "timezone": "Asia/Kolkata",
+    "units": {
+      "temp_c": "\u00b0C",
+      "dew_point_c": "\u00b0C",
+      "wind_kmh": "km/h"
+    },
     "temp_c": 4,
     "dew_point_c": 2,
     "wind_kmh": 5
@@ -78,8 +85,8 @@
   "deferred": [
     {
       "field_id": "B",
-      "reason": "NO_TIME",
-      "explanation": "C and D together score 5 points. 30 min left before the limit. B needs 75 min for 1 point."
+      "explanation": "C and D together score 5 points. 30 min left before the limit. B needs 75 min for 1 point.",
+      "reason": "NO_TIME"
     }
   ],
   "baseline_slots": [
@@ -106,6 +113,24 @@
     "confirmed": {
       "completed": 1,
       "points": 3
+    }
+  },
+  "messages": {
+    "A": {
+      "en": "Field A \u00b7 21:30 \u00b7 v5 \u00b7 Irrigation complete.",
+      "hi": "\u0916\u0947\u0924 A \u00b7 21:30 \u00b7 v5 \u00b7 \u0938\u093f\u0902\u091a\u093e\u0908 \u092a\u0942\u0930\u0940 \u0939\u0941\u0908\u0964"
+    },
+    "B": {
+      "en": "Field B \u00b7 21:30 \u00b7 v5 \u00b7 No turn this window.",
+      "hi": "\u0916\u0947\u0924 B \u00b7 21:30 \u00b7 v5 \u00b7 \u0907\u0938 \u092c\u093e\u0930 \u0938\u092e\u092f \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964"
+    },
+    "C": {
+      "en": "Field C \u00b7 21:30 \u00b7 v5 \u00b7 Wait for operator approval.",
+      "hi": "\u0916\u0947\u0924 C \u00b7 21:30 \u00b7 v5 \u00b7 \u0938\u0902\u091a\u093e\u0932\u0915 \u0915\u0940 \u092e\u0902\u091c\u093c\u0942\u0930\u0940 \u0915\u0940 \u092a\u094d\u0930\u0924\u0940\u0915\u094d\u0937\u093e \u0915\u0930\u0947\u0902\u0964"
+    },
+    "D": {
+      "en": "Field D \u00b7 21:30 \u00b7 v5 \u00b7 Wait for operator approval.",
+      "hi": "\u0916\u0947\u0924 D \u00b7 21:30 \u00b7 v5 \u00b7 \u0938\u0902\u091a\u093e\u0932\u0915 \u0915\u0940 \u092e\u0902\u091c\u093c\u0942\u0930\u0940 \u0915\u0940 \u092a\u094d\u0930\u0924\u0940\u0915\u094d\u0937\u093e \u0915\u0930\u0947\u0902\u0964"
     }
   }
 }

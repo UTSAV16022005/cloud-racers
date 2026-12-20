@@ -1,0 +1,4 @@
+# Keep embedded assets byte-identical across Windows, Linux and Git archives.
+frontend/src/*.svg -text whitespace=cr-at-eol
+frontend/src/*.css text eol=lf
+backend/index.html text eol=lf

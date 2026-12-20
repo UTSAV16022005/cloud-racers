@@ -125,7 +125,7 @@ class Runs(unittest.TestCase):
 
     def test_weather_and_planner(self):
         with patch.object(providers, "get_weather", side_effect=TimeoutError), \
-             patch.object(providers, "plan", side_effect=lambda s: providers.reference(s, True)) as plan:
+             patch.object(providers, "plan", wraps=providers.plan) as plan:
             response = self.call("/runs", dict(self.scenario, weather_mode="LIVE", location="Test"), 201)
             self.assertEqual(response["weather"]["status"], "UNAVAILABLE")
             self.assertEqual(plan.call_args.args[0]["weather"]["status"], "UNAVAILABLE")
